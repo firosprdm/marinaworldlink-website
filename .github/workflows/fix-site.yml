@@ -9,45 +9,73 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q pillow
       - run: |
           python3 - <<'PY'
-          import os
-          from PIL import Image, ImageOps, ImageEnhance
-          photos=[
-           ('620485922_18016882406807628_6305261429419510099_n.jpg','starbucks-arabic.webp','Starbucks Cafe'),
-           ('620355058_17923795311069621_6319463372259013816_n.jpg','cafe-interior.webp','Cafe Interior'),
-           ('548900742_17985021344890840_5711919844968631858_n.jpg','yola-store.webp','YOLA Store'),
-           ('622851727_18035165174759376_3381475206607556179_n.jpg','starbucks-interior-1.webp','Starbucks Interior'),
-           ('624705722_18091137893002857_1644601475829948734_n.jpg','starbucks-interior-2.webp','Starbucks Seating'),
-           ('626649621_18091332182003977_9179955525784382647_n.jpg','starbucks-interior-3.webp','Starbucks Counter'),
-          ]
-          for src,out,title in photos:
-              im=ImageOps.exif_transpose(Image.open('images/projects/'+src)).convert('RGB')
-              w,h=im.size; tw,th=w,h
-              if w/h>4/3: tw=int(h*4/3)
-              else: th=int(w*3/4)
-              x=(w-tw)//2; y=max(0,min(h-th,int(0.45*h-th/2)))
-              im=im.crop((x,y,x+tw,y+th)).resize((1200,900),Image.LANCZOS)
-              im=ImageOps.autocontrast(im,cutoff=1)
-              im=ImageEnhance.Color(im).enhance(1.10)
-              im=ImageEnhance.Contrast(im).enhance(1.05)
-              im=ImageEnhance.Brightness(im).enhance(1.03)
-              im=ImageEnhance.Sharpness(im).enhance(1.15)
-              im.save('images/projects-webp/'+out,'WEBP',quality=72,method=6)
-              print(out,os.path.getsize('images/projects-webp/'+out))
+          import re
           s=open('index.html',encoding='utf-8').read()
-          if 'starbucks-arabic.webp' not in s:
-              cards=',\n'.join("{ img: 'images/projects-webp/%s', tag: '%s', title: { en: '%s', ar: '%s' } }"%(out,'Retail' if 'yola' in out else 'Cafe Fit-Out',title,title) for src,out,title in photos)
-              anchor="{ img: 'images/projects-webp/warehouse-staircase-2.webp', tag: 'Civil / Steel', title: { en: 'Warehouse Staircase Detail', ar: 'Warehouse Staircase Detail' } }"
-              assert anchor in s
-              s=s.replace(anchor,anchor+',\n'+cards)
-              open('index.html','w',encoding='utf-8').write(s)
-          print('cards added')
+          s=s.replace('https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=1200&auto=format&fit=crop','images/projects-webp/office-fitout-1.webp')
+          s=s.replace('https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=600&auto=format&fit=crop','images/projects-webp/warehouse-fire-fighting-pipes.webp')
+          s=s.replace('alt="Marina WorldLink construction site"','alt="Marina WorldLink office fit-out project"')
+          s=s.replace('alt="Engineering team"','alt="Marina WorldLink fire-fighting installation"')
+          s=s.replace('Established in KSA','Marina Safety Est. · Riyadh')
+          block='''<style>
+          .journey{margin:1.4rem 0}
+          .journey-track{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;margin-top:1rem}
+          .journey-track:before{content:"";position:absolute;top:15px;left:16%;right:16%;height:3px;border-radius:99px;background:linear-gradient(90deg,#f5a623,#7c5cff,#2ea6ff)}
+          .journey-step{position:relative;text-align:center;padding:0 .45rem}
+          .journey-dot{width:32px;height:32px;margin:0 auto .55rem;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c5cff,#2ea6ff);box-shadow:0 6px 18px rgba(80,90,255,.45);position:relative;z-index:1}
+          .journey-step:first-child .journey-dot{background:linear-gradient(135deg,#f5a623,#f06449)}
+          .journey-year{font-weight:800;font-size:1.05rem}
+          .journey-title{font-weight:700;font-size:.9rem;margin-top:.15rem}
+          .journey-text{color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:.25rem}
+          .spec-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0 .4rem}
+          .spec-chips span{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:.32rem .8rem;font-size:.82rem;font-weight:600}
+          .strength-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.65rem;margin:.7rem 0 1.2rem}
+          .strength-card{border:1px solid var(--border);background:linear-gradient(160deg,var(--card),transparent);border-radius:16px;padding:.85rem .9rem;font-size:.88rem;font-weight:600;line-height:1.45}
+          .strength-card b{display:block;font-size:1.15rem;margin-bottom:.3rem}
+          .account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.65rem;margin:.8rem 0 1.2rem}
+          .account-card{border:1px solid var(--border);background:linear-gradient(160deg,var(--card),transparent);border-radius:16px;padding:.9rem 1rem}
+          .account-card b{display:block;margin-bottom:.3rem}
+          .account-card p{color:var(--muted);font-size:.88rem;line-height:1.55}
+          @media(max-width:640px){.journey-track{grid-template-columns:1fr;gap:1.1rem}.journey-track:before{left:15px;right:auto;top:8%;bottom:8%;width:3px;height:auto}.journey-step{text-align:left;padding-left:3rem}.journey-dot{position:absolute;left:0;top:0}}
+          </style>
+          <div class="journey" aria-label="Our journey">
+          <p class="font-bold">Our Journey</p>
+          <div class="journey-track">
+          <div class="journey-step"><div class="journey-dot">●</div><div class="journey-year">2010</div><div class="journey-title">Marina Safety Est.</div><p class="journey-text">Our journey began in Riyadh, Kingdom of Saudi Arabia.</p></div>
+          <div class="journey-step"><div class="journey-dot">◆</div><div class="journey-year">Growth</div><div class="journey-title">Experience &amp; Development</div><p class="journey-text">Years of experience, growth and development across the Kingdom.</p></div>
+          <div class="journey-step"><div class="journey-dot">★</div><div class="journey-year">Today · 15+ Years</div><div class="journey-title">Marina WorldLink Co. LLC</div><p class="journey-text">Comprehensive contracting and engineering solutions across the Kingdom.</p></div>
+          </div>
+          <div class="spec-chips"><span>MEP</span><span>Civil Works</span><span>Fit-out</span><span>Firefighting</span><span>HVAC</span></div>
+          </div>
+          <p class="font-bold mb-2">Our Strengths:</p>
+          <div class="strength-grid">
+          <div class="strength-card"><b>15+</b>Years of Industry Experience.</div>
+          <div class="strength-card"><b>✓</b>ISO Certified.</div>
+          <div class="strength-card"><b>🛡</b>Civil Defense Licensed.</div>
+          <div class="strength-card"><b>⬢</b>Integrated Contracting &amp; Engineering Solutions.</div>
+          <div class="strength-card"><b>★</b>Commitment to Quality, Safety &amp; Excellence.</div>
+          </div>'''
+          if 'journey-track' not in s:
+              s,n=re.subn(r'<p class="font-bold mb-2">Our Strengths:</p>.*?</ul>',block,s,count=1,flags=re.S)
+              print('strengths replaced',n); assert n==1
+          account='''<p class="text-[var(--muted)] mb-4">One team takes responsibility for your whole project — MEP, civil works, fit-out, firefighting and HVAC — so there is no passing responsibility between separate contractors. We coordinate every division in-house, from planning and procurement through installation, testing and handover, delivering excellence from start to finish.</p>
+          <div class="account-grid">
+          <div class="account-card"><b>✓ One Point of Contact</b><p>A single accountable contractor for scope, programme, quality and communication throughout the project.</p></div>
+          <div class="account-card"><b>⬢ Coordinated In-House Divisions</b><p>MEP, civil, fit-out, firefighting and HVAC teams planned together, reducing clashes, delays and rework.</p></div>
+          <div class="account-card"><b>🛡 Quality, Safety &amp; Compliance</b><p>ISO Certified and Civil Defense Licensed, with commitment to quality, safety and excellence on every site.</p></div>
+          <div class="account-card"><b>★ End-to-End Delivery</b><p>From project requirements to reliable results — installation, testing, commissioning and handover under one roof.</p></div>
+          </div>'''
+          if 'One Point of Contact' not in s:
+              s,n=re.subn(r'(<h2[^>]*data-en="One Contractor\. Total Accountability\."[^>]*>.*?</h2>)',r'\1'+account,s,count=1,flags=re.S)
+              print('accountability added',n); assert n==1
+          assert 'office-fitout-1.webp' in s
+          open('index.html','w',encoding='utf-8').write(s)
+          print('ok')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html images/projects-webp
-          git diff --cached --quiet || git commit -m 'Add Starbucks cafe and YOLA project photos as WebP'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Redesign Who We Are and add accountability details'
           git push
