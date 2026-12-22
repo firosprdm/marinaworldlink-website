@@ -682,25 +682,25 @@
     { name: 'Hilton', domain: 'hilton.com' },
     { name: 'Almarai', domain: 'almarai.com' },
     { name: 'Noon', domain: 'noon.com' },
-    { name: 'Ministry of Defence', domain: 'mod.gov.sa' },
+    { name: 'Ministry of Defence', domain: 'mod.gov.sa', logo: 'https://images.weserv.nl/?url=en.wikipedia.org/wiki/Special:FilePath/Saudi_Ministry_of_Defense_Logo.svg%3Fwidth%3D320&output=webp&w=320&q=70' },
     { name: 'Brands for Less', domain: 'brandsforless.com' },
     { name: 'Tim Hortons', domain: 'timhortons.com' },
     { name: 'Saudi Aramco', domain: 'aramco.com' },
     { name: 'ROSHN', domain: 'roshn.sa' },
-    { name: 'Diriyah Gate', domain: 'dgda.gov.sa' },
+    { name: 'Diriyah Gate', domain: 'diriyah.sa' },
     { name: 'Riyadh Air', domain: 'riyadhair.com' },
     { name: 'Ministry of Health', domain: 'moh.gov.sa' },
     { name: 'King Saud University', domain: 'ksu.edu.sa' },
     { name: 'SABIC', domain: 'sabic.com' },
     { name: 'NEOM', domain: 'neom.com' },
     { name: 'Red Sea Global', domain: 'redseaglobal.com' },
-    { name: 'Saudi Electricity', domain: 'se.com.sa' },
-    { name: 'GEA', domain: 'gea.sa' },
+    { name: 'Saudi Electricity', domain: 'se.com.sa', logo: 'https://images.weserv.nl/?url=commons.wikimedia.org/wiki/Special:FilePath/SAUDI_ELECTRICITY_COMPANY_LOGO.webp%3Fwidth%3D320&output=webp&w=320&q=70' },
+    { name: 'GEA', domain: 'gea.sa', logo: 'https://images.weserv.nl/?url=en.wikipedia.org/wiki/Special:FilePath/General_Entertainment_Authority_Logo.svg%3Fwidth%3D320&output=webp&w=320&q=70' },
     { name: 'Saudi National Guard', domain: 'sang.gov.sa' },
-    { name: 'Al Safi Danone', domain: 'alsafi.com' },
+    { name: 'Al Safi Danone', domain: 'danone.com' },
     { name: 'MODON', domain: 'modon.gov.sa' },
-    { name: 'Saudi Railway', domain: 'saudirailways.com' },
-    { name: 'PIF', domain: 'pif.gov.sa' }
+    { name: 'Saudi Railway', domain: 'saudirailways.com', logo: 'https://images.weserv.nl/?url=en.wikipedia.org/wiki/Special:FilePath/Saudi_Arabia_Railways_Logo.svg%3Fwidth%3D320&output=webp&w=320&q=70' },
+    { name: 'PIF', domain: 'pif.gov.sa', logo: 'https://images.weserv.nl/?url=commons.wikimedia.org/wiki/Special:FilePath/Public_Investment_Fund_(Saudi_Arabia)_logo.svg%3Fwidth%3D320&output=webp&w=320&q=70' }
   ];
 
   const portfolio = [
@@ -772,7 +772,7 @@
     const safeId = c.domain.replace(/\./g, '');
     clientsHTML += `
       <div class="glass-card rounded-2xl p-5 flex flex-col items-center justify-center gap-3 h-40 reveal relative" id="client-${safeId}">
-        <div class="bg-white rounded-xl px-4 py-2 flex items-center justify-center h-20 w-full max-w-[160px]"><img src="https://images.weserv.nl/?url=www.google.com/s2/favicons%3Fdomain%3D${c.domain}%26sz%3D256&output=webp&w=160&q=70" alt="${c.name} official logo" width="160" height="160" loading="lazy" decoding="async" class="max-h-14 w-auto object-contain" onerror="this.parentElement.style.display='none'"></div><div id="name-${safeId}" class="text-sm font-bold text-[var(--muted)] hover:text-white transition text-center px-2">
+        <div class="bg-white rounded-xl px-4 py-2 flex items-center justify-center h-20 w-full max-w-[160px]"><img src="${c.logo||'https://images.weserv.nl/?url=www.google.com/s2/favicons%3Fdomain%3D'+c.domain+'%26sz%3D256&output=webp&w=160&q=70'}" alt="${c.name} official logo" width="160" height="160" loading="lazy" decoding="async" class="max-h-14 w-auto object-contain" onerror="this.parentElement.style.display='none'"></div><div id="name-${safeId}" class="text-sm font-bold text-[var(--muted)] hover:text-white transition text-center px-2">
           ${c.name}
         </div>
         
