@@ -11,53 +11,41 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import re
           s=open('index.html',encoding='utf-8').read()
-          s=re.sub(r'<style id="reveal-fallback">.*?</style>','',s,flags=re.S)
-          script='''<style id="hero-scroll-css">.hero-progress{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:min(340px,60vw);height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;z-index:20}.hero-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5a623,#7c5cff,#2ea6ff);border-radius:99px}.hero-dots{position:absolute;right:26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:20}.hero-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4);transition:all .35s}.hero-dots i.on{background:#fff;transform:scale(1.5)}@media(max-width:640px){.hero-dots{display:none}}</style>
-          <script id="hero-scroll-js">
-          (function(){
-          var wrap=document.querySelector('.hero-wrap');
-          var frames=[].slice.call(document.querySelectorAll('.hero-frame'));
-          var bg=document.querySelector('.hero-bg');
-          if(wrap&&frames.length){
-            var sticky=wrap.querySelector('.hero-sticky')||wrap.firstElementChild;
-            var bar=document.createElement('div');bar.className='hero-progress';bar.innerHTML='<i></i>';sticky.appendChild(bar);
-            var fill=bar.firstElementChild;
-            var dots=document.createElement('div');dots.className='hero-dots';
-            frames.forEach(function(){dots.appendChild(document.createElement('i'));});
-            sticky.appendChild(dots);
-            var ticking=false;
-            function update(){
-              ticking=false;
-              var total=wrap.offsetHeight-window.innerHeight;
-              var p=total>0?Math.min(1,Math.max(0,-wrap.getBoundingClientRect().top/total)):0;
-              var idx=Math.min(frames.length-1,Math.floor(p*frames.length));
-              frames.forEach(function(f,i){f.classList.toggle('active',i===idx);});
-              [].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===idx);});
-              fill.style.width=(p*100)+'%';
-              if(bg){bg.style.transform='scale('+(1.08+p*0.14)+') translateY('+(p*-3)+'%)';}
-            }
-            function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
-            window.addEventListener('scroll',onScroll,{passive:true});
-            window.addEventListener('resize',onScroll);
-            update();
-          }
-          var reveals=document.querySelectorAll('.reveal');
-          if('IntersectionObserver' in window){
-            var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target);}});},{threshold:0.06,rootMargin:'0px 0px -6% 0px'});
-            reveals.forEach(function(el){io.observe(el);});
-          }else{reveals.forEach(function(el){el.classList.add('in-view');});}
-          })();
-          </script>'''
-          if 'hero-scroll-js' not in s:
-              s=s.replace('</body>',script+'</body>')
+          amc='''<style>
+          @keyframes amcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+          @keyframes amcPulse{0%{box-shadow:0 0 0 0 rgba(124,92,255,.45)}100%{box-shadow:0 0 0 16px rgba(124,92,255,0)}}
+          @keyframes amcRing{0%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}40%{transform:rotate(0)}}
+          .amc-app{margin:1.2rem 0;border:1px solid var(--border);border-radius:20px;padding:1.15rem 1.2rem;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(46,166,255,.10) 55%,rgba(245,166,35,.12))}
+          .amc-head{display:flex;align-items:center;gap:.9rem;margin-bottom:.55rem}
+          .amc-phone{font-size:2.1rem;line-height:1;animation:amcFloat 2.6s ease-in-out infinite}
+          .amc-app h3{font-size:1.25rem;font-weight:800;line-height:1.25}
+          .amc-app>p{color:var(--muted);line-height:1.65;font-size:.94rem}
+          .amc-feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:.85rem}
+          .amc-feat{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:.75rem .8rem;font-size:.86rem;font-weight:600;line-height:1.45}
+          .amc-feat span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;margin-bottom:.45rem;font-size:1.05rem;background:linear-gradient(135deg,#7c5cff,#2ea6ff);animation:amcPulse 2.2s ease-out infinite}
+          .amc-feat:nth-child(2) span{animation-delay:.35s}.amc-feat:nth-child(3) span{animation:amcRing 2.8s ease-in-out infinite}.amc-feat:nth-child(4) span{animation-delay:.7s}
+          @media(prefers-reduced-motion:reduce){.amc-phone,.amc-feat span{animation:none}}
+          </style>
+          <div class="amc-app">
+          <div class="amc-head"><div class="amc-phone" aria-hidden="true">📱</div><h3>Own App for AMC Service<br><span style="background:linear-gradient(90deg,#f5a623,#7c5cff,#2ea6ff);-webkit-background-clip:text;background-clip:text;color:transparent">AMC Service Tracker App</span></h3></div>
+          <p>One app for your Annual Maintenance Contract (AMC) — follow your service with Marina WorldLink Co. in one place, from request to completion.</p>
+          <div class="amc-feats">
+          <div class="amc-feat"><span>🛠️</span><br>Raise a service request</div>
+          <div class="amc-feat"><span>📍</span><br>Track service status</div>
+          <div class="amc-feat"><span>🔔</span><br>Visit &amp; status updates</div>
+          <div class="amc-feat"><span>🗓️</span><br>Scheduled maintenance &amp; service history</div>
+          </div></div>'''
+          if 'AMC Service Tracker App' not in s:
+              anchor='<div class="strength-grid">'
+              assert anchor in s
+              s=s.replace(anchor,amc+anchor,1)
           open('index.html','w',encoding='utf-8').write(s)
-          print('hero animation installed')
+          print('AMC app point added')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          git diff --cached --quiet || git commit -m 'Restore hero scroll animation and reveal on scroll'
+          git diff --cached --quiet || git commit -m 'Add AMC Service Tracker App main point'
           git push
