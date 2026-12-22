@@ -344,7 +344,7 @@
               <div class="w-12 h-12 rounded-xl bg-[var(--accent)]/15 flex items-center justify-center text-[var(--accent-2)] text-xl"><i class="fa-solid fa-award icon-anim"></i></div>
               <div>
                 <div class="font-display font-bold text-2xl text-brand-gradient">2010</div>
-                <div class="text-xs text-[var(--muted)]" data-en="Established in KSA" data-ar="تأسست في السعودية">Established in KSA</div>
+                <div class="text-xs text-[var(--muted)]" data-en="Marina Safety Est. · Riyadh" data-ar="تأسست في السعودية">Marina Safety Est. · Riyadh</div>
               </div>
             </div>
           </div>
@@ -356,14 +356,44 @@
         <p class="text-[var(--muted)] mb-4">Marina WorldLink Co. is a Saudi Arabia-based contracting and engineering company with a journey that began in 2010 as Marina Safety Est. in Riyadh. Through years of experience, growth, and development, we have evolved into an LLC offering comprehensive solutions across the Kingdom.</p>
 <p class="text-[var(--muted)] mb-4">With over 15 years of industry experience, we specialize in MEP, Civil Works, Fit-out, Firefighting, and HVAC solutions.</p>
 <p class="text-[var(--muted)] mb-4">Driven by expertise, quality, and commitment, we turn project requirements into reliable results, delivering excellence from start to finish.</p>
+<style>
+.journey{margin:1.4rem 0}
+.journey-track{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;margin-top:1rem}
+.journey-track:before{content:"";position:absolute;top:15px;left:16%;right:16%;height:3px;border-radius:99px;background:linear-gradient(90deg,#f5a623,#7c5cff,#2ea6ff)}
+.journey-step{position:relative;text-align:center;padding:0 .45rem}
+.journey-dot{width:32px;height:32px;margin:0 auto .55rem;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c5cff,#2ea6ff);box-shadow:0 6px 18px rgba(80,90,255,.45);position:relative;z-index:1}
+.journey-step:first-child .journey-dot{background:linear-gradient(135deg,#f5a623,#f06449)}
+.journey-year{font-weight:800;font-size:1.05rem}
+.journey-title{font-weight:700;font-size:.9rem;margin-top:.15rem}
+.journey-text{color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:.25rem}
+.spec-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0 .4rem}
+.spec-chips span{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:.32rem .8rem;font-size:.82rem;font-weight:600}
+.strength-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.65rem;margin:.7rem 0 1.2rem}
+.strength-card{border:1px solid var(--border);background:linear-gradient(160deg,var(--card),transparent);border-radius:16px;padding:.85rem .9rem;font-size:.88rem;font-weight:600;line-height:1.45}
+.strength-card b{display:block;font-size:1.15rem;margin-bottom:.3rem}
+.account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.65rem;margin:.8rem 0 1.2rem}
+.account-card{border:1px solid var(--border);background:linear-gradient(160deg,var(--card),transparent);border-radius:16px;padding:.9rem 1rem}
+.account-card b{display:block;margin-bottom:.3rem}
+.account-card p{color:var(--muted);font-size:.88rem;line-height:1.55}
+@media(max-width:640px){.journey-track{grid-template-columns:1fr;gap:1.1rem}.journey-track:before{left:15px;right:auto;top:8%;bottom:8%;width:3px;height:auto}.journey-step{text-align:left;padding-left:3rem}.journey-dot{position:absolute;left:0;top:0}}
+</style>
+<div class="journey" aria-label="Our journey">
+<p class="font-bold">Our Journey</p>
+<div class="journey-track">
+<div class="journey-step"><div class="journey-dot">●</div><div class="journey-year">2010</div><div class="journey-title">Marina Safety Est.</div><p class="journey-text">Our journey began in Riyadh, Kingdom of Saudi Arabia.</p></div>
+<div class="journey-step"><div class="journey-dot">◆</div><div class="journey-year">Growth</div><div class="journey-title">Experience &amp; Development</div><p class="journey-text">Years of experience, growth and development across the Kingdom.</p></div>
+<div class="journey-step"><div class="journey-dot">★</div><div class="journey-year">Today · 15+ Years</div><div class="journey-title">Marina WorldLink Co. LLC</div><p class="journey-text">Comprehensive contracting and engineering solutions across the Kingdom.</p></div>
+</div>
+<div class="spec-chips"><span>MEP</span><span>Civil Works</span><span>Fit-out</span><span>Firefighting</span><span>HVAC</span></div>
+</div>
 <p class="font-bold mb-2">Our Strengths:</p>
-<ul class="text-[var(--muted)] mb-4" style="list-style:disc;padding-inline-start:1.25rem">
-<li>15+ Years of Industry Experience.</li>
-<li>ISO Certified.</li>
-<li>Civil Defense Licensed.</li>
-<li>Integrated Contracting &amp; Engineering Solutions.</li>
-<li>Commitment to Quality, Safety &amp; Excellence.</li>
-</ul>
+<div class="strength-grid">
+<div class="strength-card"><b>15+</b>Years of Industry Experience.</div>
+<div class="strength-card"><b>✓</b>ISO Certified.</div>
+<div class="strength-card"><b>🛡</b>Civil Defense Licensed.</div>
+<div class="strength-card"><b>⬢</b>Integrated Contracting &amp; Engineering Solutions.</div>
+<div class="strength-card"><b>★</b>Commitment to Quality, Safety &amp; Excellence.</div>
+</div>
 <p class="font-bold mb-6">Marina WorldLink Co.<br>Experience That Builds. Excellence That Lasts.</p>
         <div class="grid grid-cols-2 gap-4 mb-8">
           <div class="flex items-start gap-3"><div class="w-10 h-10 rounded-lg bg-[var(--accent)]/10 text-[var(--accent-2)] flex items-center justify-center shrink-0"><i class="fa-solid fa-check"></i></div><div><div class="font-semibold text-sm" data-en="In-house Engineering" data-ar="هندسة داخلية">In-house Engineering</div><div class="text-xs text-[var(--muted)]" data-en="BIM & QA/QC controlled" data-ar="تحكم BIM و QA/QC">BIM & QA/QC controlled</div></div></div>
@@ -380,7 +410,13 @@
   <div class="max-w-7xl mx-auto px-6">
     <div class="text-center max-w-3xl mx-auto mb-16 reveal">
       <div class="section-label mb-5"><span data-en="What We Do" data-ar="ماذا نقدم">What We Do</span></div>
-      <h2 class="font-display font-bold text-3xl md:text-5xl mb-5" data-en="One Contractor. Total Accountability." data-ar="مقاول واحد. مسؤولية كاملة.">One Contractor. <span class="text-brand-gradient" data-en="Total Accountability." data-ar="مسؤولية كاملة.">Total Accountability.</span></h2>
+      <h2 class="font-display font-bold text-3xl md:text-5xl mb-5" data-en="One Contractor. Total Accountability." data-ar="مقاول واحد. مسؤولية كاملة.">One Contractor. <span class="text-brand-gradient" data-en="Total Accountability." data-ar="مسؤولية كاملة.">Total Accountability.</span></h2><p class="text-[var(--muted)] mb-4">One team takes responsibility for your whole project — MEP, civil works, fit-out, firefighting and HVAC — so there is no passing responsibility between separate contractors. We coordinate every division in-house, from planning and procurement through installation, testing and handover, delivering excellence from start to finish.</p>
+<div class="account-grid">
+<div class="account-card"><b>✓ One Point of Contact</b><p>A single accountable contractor for scope, programme, quality and communication throughout the project.</p></div>
+<div class="account-card"><b>⬢ Coordinated In-House Divisions</b><p>MEP, civil, fit-out, firefighting and HVAC teams planned together, reducing clashes, delays and rework.</p></div>
+<div class="account-card"><b>🛡 Quality, Safety &amp; Compliance</b><p>ISO Certified and Civil Defense Licensed, with commitment to quality, safety and excellence on every site.</p></div>
+<div class="account-card"><b>★ End-to-End Delivery</b><p>From project requirements to reliable results — installation, testing, commissioning and handover under one roof.</p></div>
+</div>
     </div>
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
       <div id="servicesGrid" class="contents"></div>
