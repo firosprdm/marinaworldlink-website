@@ -1,0 +1,86 @@
+name: Update site content
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/update-site.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch index.html
+        run: |
+          python3 - <<'PY'
+          import re
+          s=open('index.html',encoding='utf-8').read()
+          orig=s
+          def sub(pat,repl,count=1,flags=0,label=''):
+              global s
+              s,n=re.subn(pat,repl,s,count=count,flags=flags)
+              print(label,n)
+              assert n>=1,label
+          entries=[
+           ('office-fitout-1.webp','Fit-Out','Office Fit-Out'),
+           ('office-fitout-2.webp','Fit-Out','Office Fit-Out Interior'),
+           ('retail-shoe-store.webp','Retail','Retail Shoe Store'),
+           ('office.webp','Fit-Out','Office Interior'),
+           ('costa-coffee-exterior.webp','Cafe Fit-Out','Costa Coffee Cafe'),
+           ('costa-coffee-interior-1.webp','Cafe Fit-Out','Costa Coffee Interior'),
+           ('costa-coffee-interior-2.webp','Cafe Fit-Out','Costa Coffee Seating'),
+           ('tim-hortons-exterior.webp','Cafe Fit-Out','Tim Hortons Cafe'),
+           ('tim-hortons-interior-1.webp','Cafe Fit-Out','Tim Hortons Interior'),
+           ('tim-hortons-interior-2.webp','Cafe Fit-Out','Tim Hortons Seating'),
+           ('mall-cafe.webp','Cafe Fit-Out','Mall Cafe'),
+           ('aws-avenue-retail-storefront.webp','Retail','AWS Avenue Retail'),
+           ('aws-avenue-retail-interior.webp','Retail','AWS Avenue Retail Interior'),
+           ('warehouse-fire-fighting-pipes.webp','Firefighting','Warehouse Fire-Fighting Pipes'),
+           ('warehouse-staircase-1.webp','Civil / Steel','Warehouse Staircase'),
+           ('warehouse-staircase-2.webp','Civil / Steel','Warehouse Staircase Detail'),
+          ]
+          cards=',\n'.join("{ img: 'images/projects-webp/%s', tag: '%s', title: { en: '%s', ar: '%s' } }"%(f,t,title,title) for f,t,title in entries)
+          sub(r"\{ img: 'https://images\.unsplash\.com/photo-1449157291145.*?Smart Building[^}]*\}",cards,1,re.S,'portfolio')
+          s=s.replace('https://images.unsplash.com/photo-1487958449943-2429e8be8625?q=80&w=800&auto=format&fit=crop','images/projects-webp/office-fitout-1.webp')
+          clients='''{ name: 'MAX', domain: 'maxfashion.com', logo: 'images/clients/max.webp' },
+          { name: 'Centrepoint', domain: 'centrepointstores.com', logo: 'images/clients/centrepoint.webp' },
+          { name: 'Home Centre', domain: 'homecentre.com', logo: 'images/clients/home-centre.webp' },
+          { name: 'Home Box', domain: 'homeboxstores.com', logo: 'images/clients/home-box.webp' },
+          { name: 'Nike', domain: 'nike.com', logo: 'images/clients/nike.webp' },
+          { name: 'AWS Avenue', domain: '', logo: 'images/clients/aws-avenue.webp' },
+          { name: 'Costa Coffee', domain: 'costa.co.uk', logo: 'images/clients/costa-coffee.webp' },
+          { name: 'Reebok', domain: 'reebok.com', logo: 'images/clients/reebok.webp' },
+          '''
+          if 'images/clients/max.webp' not in s:
+              sub(r"(\{ name: 'Tim Hortons'[^\n]*\n)",r'\1'+clients,1,0,'clients')
+          sub(r'<section id="projects".*?</section>\s*','',1,re.S,'track-record')
+          s,n=re.subn(r'<a href="#projects"[^>]*>.*?</a>','',s,flags=re.S); print('nav-projects',n)
+          sub(r'<h2[^>]*data-en="An integrated.*?</h2>','<h2 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight">Experience That Builds. Excellence That Lasts.</h2>',1,re.S,'about-heading')
+          about='''<p class="text-[var(--muted)] mb-4">Marina WorldLink Co. is a Saudi Arabia-based contracting and engineering company with a journey that began in 2010 as Marina Safety Est. in Riyadh. Through years of experience, growth, and development, we have evolved into an LLC offering comprehensive solutions across the Kingdom.</p>
+          <p class="text-[var(--muted)] mb-4">With over 15 years of industry experience, we specialize in MEP, Civil Works, Fit-out, Firefighting, and HVAC solutions.</p>
+          <p class="text-[var(--muted)] mb-4">Driven by expertise, quality, and commitment, we turn project requirements into reliable results, delivering excellence from start to finish.</p>
+          <p class="font-bold mb-2">Our Strengths:</p>
+          <ul class="text-[var(--muted)] mb-4" style="list-style:disc;padding-inline-start:1.25rem">
+          <li>15+ Years of Industry Experience.</li>
+          <li>ISO Certified.</li>
+          <li>Civil Defense Licensed.</li>
+          <li>Integrated Contracting &amp; Engineering Solutions.</li>
+          <li>Commitment to Quality, Safety &amp; Excellence.</li>
+          </ul>
+          <p class="font-bold mb-6">Marina WorldLink Co.<br>Experience That Builds. Excellence That Lasts.</p>'''
+          sub(r'<p class="text-\[var\(--muted\)\] mb-6" data-en="Marina WorldLink Co\. is a KSA-based.*?</p>',about,1,re.S,'about-text')
+          s=s.replace('SINCE 2006','SINCE 2010').replace('Established 2006','Began 2010 as Marina Safety Est.').replace('>2006<','>2010<').replace('20+ Years','15+ Years')
+          assert 'Airport Terminal' not in s
+          assert 'Riyadh Air' not in s
+          assert 'Recent Projects Delivered' not in s
+          assert s.count('images/projects-webp/')>=16
+          open('index.html','w',encoding='utf-8').write(s)
+          print('changed',s!=orig,len(s))
+          PY
+      - name: Commit site update
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Use uploaded project photos, add client logos, update Who We Are, remove Track Record'
+          git push
