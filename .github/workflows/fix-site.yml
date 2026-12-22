@@ -9,37 +9,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - run: |
-          git show 415d217:index.html > /tmp/old.html
           python3 - <<'PY'
-          import re,json,subprocess
-          old=open('/tmp/old.html',encoding='utf-8').read()
+          import re
           s=open('index.html',encoding='utf-8').read()
-          a=old.find('const services = [')
-          a2=old.find('];',a)+2
-          b=old.find('servicesGrid.innerHTML = servicesHTML;')
-          m=[x for x in re.finditer(r'(const|let|var)\s+servicesHTML\s*=',old) if x.start()<b]
-          print('matches',[x.start() for x in m])
-          print('context',old[b-1200:b])
-          c=m[-1].start()
-          code=old[a:a2]+'\n'+old[c:b]+'servicesGrid.innerHTML = servicesHTML;'
-          stub='var lang="en";var servicesGrid={};'
-          open('/tmp/render.js','w',encoding='utf-8').write(stub+'\n'+code+'\nprocess.stdout.write(servicesGrid.innerHTML);')
-          r=subprocess.run(['node','/tmp/render.js'],capture_output=True,text=True)
-          print('node',r.returncode,len(r.stdout),r.stderr[:1000])
-          assert r.returncode==0 and len(r.stdout)>500
-          html=r.stdout.replace(' reveal','')
-          s=re.sub(r'<script id="old-services-(render|static)">.*?</script>','',s,flags=re.S)
-          script='<script id="old-services-static">document.getElementById("servicesGrid").innerHTML='+json.dumps(html)+';</script>'
-          s=s.replace('</body>',script+'</body>')
+          css='<style id="sticky-icon-fix">html,body{overflow-x:clip!important}.hero-wrap{overflow:visible!important}.hero-wrap>*{position:sticky!important;top:0!important}#servicesGrid svg{width:36px!important;height:36px!important;color:#d97706!important;stroke:#d97706!important;animation:svcFloat 2.6s ease-in-out infinite}#servicesGrid>*:nth-child(2n) svg{animation-delay:.4s}#servicesGrid>*:nth-child(3n) svg{animation-delay:.8s}@keyframes svcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}</style>'
+          s=re.sub(r'<style id="sticky-icon-fix">.*?</style>','',s,flags=re.S)
+          s=s.replace('</head>',css+'</head>')
           open('index.html','w',encoding='utf-8').write(s)
-          print('injected',len(html))
+          print('css injected')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          git diff --cached --quiet || git commit -m 'Restore old services animated icons (static render)'
+          git diff --cached --quiet || git commit -m 'Fix hero sticky scroll and service icons'
           git push
