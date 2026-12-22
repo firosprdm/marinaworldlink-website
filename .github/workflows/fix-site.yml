@@ -13,15 +13,17 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('index.html',encoding='utf-8').read()
-          css='<style id="sticky-icon-fix">html,body{overflow-x:clip!important}.hero-wrap{overflow:visible!important;height:340vh!important;min-height:340vh!important}.hero-wrap>*{position:sticky!important;top:0!important;height:100vh!important;height:100svh!important;overflow:hidden!important}.reveal{opacity:1!important;transform:none!important;visibility:visible!important}#servicesGrid svg{width:36px!important;height:36px!important;color:#d97706!important;stroke:#d97706!important;animation:svcFloat 2.6s ease-in-out infinite}@keyframes svcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@media(max-width:768px){.hero-wrap{height:320svh!important;min-height:320svh!important}}</style>'
-          s=re.sub(r'<style id="sticky-icon-fix">.*?</style>','',s,flags=re.S)
-          s=s.replace('</body>',css+'</body>')
+          i=s.find('old-services-static')
+          print(s[i:i+1200])
+          add='<style id="svc-icon-css">#servicesGrid svg,#servicesGrid i{width:38px!important;height:38px!important;color:#a78bfa!important;stroke:#a78bfa!important;display:block!important;animation:svcFloat 2.6s ease-in-out infinite}</style><script id="svc-icon-js">function svcIcons(){if(window.lucide&&lucide.createIcons)lucide.createIcons()}svcIcons();setTimeout(svcIcons,500);setTimeout(svcIcons,1500);</script>'
+          s=re.sub(r'<style id="svc-icon-css">.*?</style><script id="svc-icon-js">.*?</script>','',s,flags=re.S)
+          s=s.replace('</body>',add+'</body>')
           open('index.html','w',encoding='utf-8').write(s)
-          print('css injected at body end')
+          print('icon activation injected')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          git diff --cached --quiet || git commit -m 'Fix hero scroll height and reveal visibility'
+          git diff --cached --quiet || git commit -m 'Activate old service icons'
           git push
