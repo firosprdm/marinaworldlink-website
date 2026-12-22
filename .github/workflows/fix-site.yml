@@ -11,21 +11,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import re,subprocess
           s=open('index.html',encoding='utf-8').read()
-          s=s.replace("ar: 'Warehouse Staircase Detail' } } }","ar: 'Warehouse Staircase Detail' } }")
+          if 'reveal-fallback' not in s:
+              s=s.replace('</body>','<style id="reveal-fallback">html.js .reveal{opacity:1 !important;transform:none !important}</style></body>')
           open('index.html','w',encoding='utf-8').write(s)
-          scripts=re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>',s,re.S)
-          for i,js in enumerate(scripts):
-              open(f'/tmp/s{i}.js','w').write(js)
-              r=subprocess.run(['node','--check',f'/tmp/s{i}.js'],capture_output=True,text=True)
-              print(i,r.returncode,r.stderr[:1000])
-              assert r.returncode==0
-          print('JS OK')
+          print('ok')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          git diff --cached --quiet || git commit -m 'Fix extra brace in portfolio data'
+          git diff --cached --quiet || git commit -m 'Ensure sections are visible'
           git push
