@@ -135,7 +135,45 @@
     body.rtl .chat-btn { left: 15px; right: auto; }
   }
 </style>
-</head>
+<style id="mobile-friendly">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+img,video,iframe{max-width:100%}
+@media(max-width:768px){
+body{font-size:16px;line-height:1.65}
+section{padding-left:0;padding-right:0;scroll-margin-top:76px}
+.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl,.max-w-3xl{max-width:100%}
+h1{font-size:clamp(2rem,10.5vw,3.1rem) !important;line-height:1.12 !important;overflow-wrap:break-word}
+h2{font-size:clamp(1.65rem,7.5vw,2.3rem) !important;line-height:1.22 !important;overflow-wrap:break-word}
+h3{font-size:1.12rem;line-height:1.35}
+p,li{overflow-wrap:break-word}
+a,button,[role="button"],input,select,textarea{min-height:44px}
+nav a,footer a{display:inline-flex;align-items:center;padding-top:.55rem;padding-bottom:.55rem}
+input,select,textarea{font-size:16px !important;width:100%}
+.hero-wrap{height:340vh}
+.hero-frame{padding:6.5rem 1.15rem 5.5rem !important}
+.hero-frame p{max-width:100%}
+.hero-progress{bottom:22px;width:58vw}
+#portfolioGrid{grid-template-columns:1fr !important;gap:1rem !important}
+#portfolioGrid img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+#clientsGrid{grid-template-columns:repeat(2,1fr) !important;gap:.7rem !important}
+#clientsGrid img{max-width:100%;height:auto;object-fit:contain}
+#servicesGrid,.strength-grid,.account-grid,.amc-feats{grid-template-columns:1fr !important}
+.legal-modal{width:calc(100vw - 24px) !important;max-width:calc(100vw - 24px) !important;max-height:88dvh !important;padding:1.25rem 1.1rem !important;border-radius:16px}
+.legal-modal h2{font-size:1.35rem !important}
+.legal-close{min-width:44px;min-height:44px}
+#chatWindow,.chat-window{width:calc(100vw - 24px) !important;max-width:calc(100vw - 24px) !important;right:12px !important;left:auto !important;bottom:88px !important;max-height:72dvh !important}
+#chatToggle,.chat-toggle{width:56px !important;height:56px !important;right:16px !important;bottom:16px !important}
+.amc-head{align-items:flex-start}
+.spec-chips span{padding:.5rem .85rem}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:420px){
+#clientsGrid{grid-template-columns:repeat(2,1fr) !important}
+.hero-frame{padding-left:1rem !important;padding-right:1rem !important}
+.amc-app,.account-card,.strength-card{padding:.95rem}
+}
+</style></head>
 <body>
 
 <div class="fixed top-0 left-0 h-1 bg-gradient-to-r from-[var(--accent)] to-[var(--blue)] z-[100] transition-all" id="scrollProgress" style="width:0%"></div>
