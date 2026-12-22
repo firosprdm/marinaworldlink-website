@@ -1,0 +1,94 @@
+name: Process project images
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/process-images.yml']
+permissions:
+  contents: write
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow cairosvg requests
+      - name: Convert photos and logos to WebP
+        run: |
+          python3 - <<'PY'
+          import io, os, requests
+          from PIL import Image, ImageOps, ImageEnhance
+          import cairosvg
+          os.makedirs('images/projects-webp', exist_ok=True)
+          os.makedirs('images/clients', exist_ok=True)
+          photos=[
+           ('646378519_25805244145784972_5864067758203389721_n.jpg','office-fitout-1.webp',0.07,0.45,0.5),
+           ('646375560_25805244209118299_6022035931063919678_n.jpg','office-fitout-2.webp',0.07,0.45,0.5),
+           ('650117859_25852669647709088_3338327654991944814_n.jpg','retail-shoe-store.webp',0,0.45,0.5),
+           ('31959580_1635101829892541_1115297629748592640_n.jpg','office.webp',0,0.5,0.5),
+           ('132508100_3434373393298700_4626951779787959189_n.jpg','costa-coffee-interior-1.webp',0,0.5,0.5),
+           ('131917078_3434377736631599_2665750773660924121_n.jpg','costa-coffee-interior-2.webp',0,0.5,0.42),
+           ('133761975_3444423842293655_941054912055788034_n.jpg','tim-hortons-exterior.webp',0,0.45,0.5),
+           ('135698666_3462210487181657_3915843555711596951_n.jpg','tim-hortons-interior-1.webp',0,0.5,0.5),
+           ('135155557_3462210503848322_545537133033498087_n.jpg','tim-hortons-interior-2.webp',0,0.5,0.5),
+           ('905000583_1591075329705497_2812203764311329147_n.jpeg','costa-coffee-exterior.webp',0.17,0.4,0.5),
+           ('IMG_5859.jpg','warehouse-staircase-1.webp',0,0.42,0.5),
+           ('IMG_6038.jpg','warehouse-fire-fighting-pipes.webp',0,0.4,0.5),
+           ('IMG_6306.jpg','warehouse-staircase-2.webp',0,0.42,0.5),
+           ('IMG_9892.JPG','mall-cafe.webp',0,0.45,0.5),
+           ('IMG_1664.jpg','aws-avenue-retail-interior.webp',0,0.5,0.5),
+           ('IMG_1663.jpg','aws-avenue-retail-storefront.webp',0,0.5,0.5),
+          ]
+          for src,out,cb,fy,fx in photos:
+              im=ImageOps.exif_transpose(Image.open('images/projects/'+src)).convert('RGB')
+              w,h=im.size
+              if cb:
+                  im=im.crop((0,0,w,int(h*(1-cb)))); w,h=im.size
+              tw,th=w,h
+              if w/h>4/3: tw=int(h*4/3)
+              else: th=int(w*3/4)
+              x=max(0,min(w-tw,int(fx*w-tw/2))); y=max(0,min(h-th,int(fy*h-th/2)))
+              im=im.crop((x,y,x+tw,y+th)).resize((1200,900),Image.LANCZOS)
+              im=ImageOps.autocontrast(im,cutoff=1)
+              im=ImageEnhance.Color(im).enhance(1.10)
+              im=ImageEnhance.Contrast(im).enhance(1.05)
+              im=ImageEnhance.Brightness(im).enhance(1.03)
+              im=ImageEnhance.Sharpness(im).enhance(1.15)
+              im.save('images/projects-webp/'+out,'WEBP',quality=72,method=6)
+              print(out, os.path.getsize('images/projects-webp/'+out))
+          logos={
+           'max.webp':'https://lmg.a.bigcontent.io/v1/static/website_images_logos_max_sa_en_logo-max?fmt=svg',
+           'centrepoint.webp':'https://lmg.a.bigcontent.io/v1/static/website_images_logos_centrepoint_sa_en_logo-centrepoint?fmt=svg',
+           'home-centre.webp':'https://lmg.a.bigcontent.io/v1/static/website_images_logos_homecentre_sa_en_logo-homecentre?fmt=svg',
+           'home-box.webp':'https://lmg.a.bigcontent.io/v1/static/website_images_logos_homebox_sa_en_logo-homebox?fmt=svg',
+           'nike.webp':'https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg',
+           'reebok.webp':'https://upload.wikimedia.org/wikipedia/commons/e/e6/Reebok_2019_logo.svg',
+           'costa-coffee.webp':'https://upload.wikimedia.org/wikipedia/en/f/fa/Costa_Coffee_logo.svg',
+          }
+          hdr={'User-Agent':'Mozilla/5.0 (compatible; MarinaWorldLinkSite/1.0)'}
+          for out,url in logos.items():
+              data=requests.get(url,headers=hdr,timeout=30).content
+              png=cairosvg.svg2png(bytestring=data,output_width=640)
+              im=Image.open(io.BytesIO(png)).convert('RGBA')
+              bbox=im.getchannel('A').getbbox()
+              if bbox: im=im.crop(bbox)
+              canvas=Image.new('RGBA',(640,240),(255,255,255,0))
+              im.thumbnail((600,200),Image.LANCZOS)
+              canvas.alpha_composite(im,((640-im.width)//2,(240-im.height)//2))
+              canvas.save('images/clients/'+out,'WEBP',quality=90,method=6)
+              print(out, os.path.getsize('images/clients/'+out))
+          im=ImageOps.exif_transpose(Image.open('images/projects/IMG_1663.jpg')).convert('RGB')
+          w,h=im.size
+          im=im.crop((int(w*0.45),int(h*0.18),int(w*0.705),int(h*0.295)))
+          im=ImageEnhance.Contrast(im).enhance(1.1)
+          canvas=Image.new('RGB',(640,240),(20,20,20))
+          im.thumbnail((600,200),Image.LANCZOS)
+          canvas.paste(im,((640-im.width)//2,(240-im.height)//2))
+          canvas.save('images/clients/aws-avenue.webp','WEBP',quality=88,method=6)
+          print('aws-avenue.webp')
+          PY
+      - name: Commit WebP images
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add images/projects-webp images/clients
+          git diff --cached --quiet || git commit -m 'Add compressed WebP project photos and client logos'
+          git push
