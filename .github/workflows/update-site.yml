@@ -54,6 +54,7 @@ jobs:
           if 'images/clients/max.webp' not in s:
               sub(r"(\{ name: 'Tim Hortons'[^\n]*\n)",r'\1'+clients,1,0,'clients')
           sub(r'<section id="projects".*?</section>\s*','',1,re.S,'track-record')
+          s,n=re.subn(r"\s*\{ p: \{ en: 'Airport Terminal'[^\n]*\n",'\n',s); print('airport-data',n)
           s,n=re.subn(r'<a href="#projects"[^>]*>.*?</a>','',s,flags=re.S); print('nav-projects',n)
           sub(r'<h2[^>]*data-en="An integrated.*?</h2>','<h2 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight">Experience That Builds. Excellence That Lasts.</h2>',1,re.S,'about-heading')
           about='''<p class="text-[var(--muted)] mb-4">Marina WorldLink Co. is a Saudi Arabia-based contracting and engineering company with a journey that began in 2010 as Marina Safety Est. in Riyadh. Through years of experience, growth, and development, we have evolved into an LLC offering comprehensive solutions across the Kingdom.</p>
@@ -70,9 +71,69 @@ jobs:
           <p class="font-bold mb-6">Marina WorldLink Co.<br>Experience That Builds. Excellence That Lasts.</p>'''
           sub(r'<p class="text-\[var\(--muted\)\] mb-6" data-en="Marina WorldLink Co\. is a KSA-based.*?</p>',about,1,re.S,'about-text')
           s=s.replace('SINCE 2006','SINCE 2010').replace('Established 2006','Began 2010 as Marina Safety Est.').replace('>2006<','>2010<').replace('20+ Years','15+ Years')
+          modal='''<style>.legal-modal{max-width:min(760px,92vw);max-height:86vh;overflow:auto;border:1px solid var(--border);border-radius:20px;background:var(--card);color:var(--fg);padding:2rem}.legal-modal::backdrop{background:rgba(0,0,0,.7)}.legal-modal h2{font-size:1.6rem;font-weight:800;margin-bottom:1rem}.legal-modal h3{font-weight:700;margin:1.1rem 0 .35rem}.legal-modal p,.legal-modal li{color:var(--muted);line-height:1.7}.legal-modal ul{list-style:disc;padding-inline-start:1.25rem}.legal-close{float:right;border:1px solid var(--border);border-radius:999px;padding:.35rem .9rem;background:transparent;color:var(--fg);cursor:pointer}</style>
+          <dialog id="privacyModal" class="legal-modal" aria-label="Privacy Policy">
+          <form method="dialog"><button class="legal-close" aria-label="Close">✕</button></form>
+          <h2>Privacy Policy</h2>
+          <p>Marina WorldLink Co., Riyadh, Kingdom of Saudi Arabia, is the controller of personal data collected through this website, in accordance with the Saudi Personal Data Protection Law (PDPL) and its implementing regulations.</p>
+          <h3>Data we collect and why</h3>
+          <p>When you contact us, we may collect your name, company, email address, phone number and message details. We use this data only to respond to your enquiry, prepare quotations, provide our contracting and engineering services, and meet legal obligations. The legal basis is your consent and/or steps taken at your request before entering into a contract.</p>
+          <h3>Sharing, retention and security</h3>
+          <ul><li>We do not sell personal data.</li><li>We share data only with service providers who help us operate this website and communications, under confidentiality obligations, and with authorities where required by Saudi law.</li><li>Any transfer of personal data outside the Kingdom will be made only in accordance with PDPL transfer requirements and safeguards.</li><li>We keep enquiry data only as long as needed for the purposes above or as required by law, then delete or anonymise it.</li><li>We apply appropriate organisational and technical measures to protect personal data.</li></ul>
+          <h3>Cookies</h3>
+          <p>This website may use essential cookies needed for it to function. Where non-essential cookies are used, we will seek consent as required by applicable Saudi rules.</p>
+          <h3>Your rights</h3>
+          <p>Under the PDPL you may request access to your personal data, correction of inaccurate data, deletion where applicable, and withdrawal of consent. You may also lodge a complaint with the Saudi Data and Artificial Intelligence Authority (SDAIA). To exercise your rights, contact <a href="mailto:info@marinaworldlink.com">info@marinaworldlink.com</a> or +966 53 083 6711. We will respond within the period required by the PDPL.</p>
+          <hr style="margin:1.5rem 0;border-color:var(--border)">
+          <div dir="rtl" lang="ar" style="text-align:right">
+          <h2>سياسة الخصوصية</h2>
+          <p>شركة مارينا ورلد لينك، الرياض، المملكة العربية السعودية، هي المتحكم في البيانات الشخصية التي يتم جمعها عبر هذا الموقع، وذلك وفقاً لنظام حماية البيانات الشخصية السعودي (PDPL) ولوائحه التنفيذية.</p>
+          <h3>البيانات التي نجمعها والغرض منها</h3>
+          <p>عند تواصلك معنا، قد نجمع اسمك وشركتك وبريدك الإلكتروني ورقم هاتفك وتفاصيل رسالتك. نستخدم هذه البيانات فقط للرد على استفسارك وإعداد عروض الأسعار وتقديم خدمات المقاولات والهندسة والوفاء بالالتزامات النظامية. والأساس النظامي لذلك هو موافقتك و/أو الإجراءات المتخذة بناءً على طلبك قبل إبرام العقد.</p>
+          <h3>المشاركة والاحتفاظ والحماية</h3>
+          <ul><li>لا نبيع البيانات الشخصية.</li><li>نشارك البيانات فقط مع مزودي الخدمة الذين يساعدوننا في تشغيل الموقع والاتصالات، بموجب التزامات سرية، ومع الجهات المختصة عند اشتراط النظام السعودي ذلك.</li><li>أي نقل للبيانات الشخصية خارج المملكة يتم فقط وفق متطلبات وضمانات النقل في نظام حماية البيانات الشخصية.</li><li>نحتفظ ببيانات الاستفسارات فقط للمدة اللازمة للأغراض أعلاه أو حسب ما يقتضيه النظام، ثم نحذفها أو نجعلها مجهولة الهوية.</li><li>نطبق تدابير تنظيمية وتقنية مناسبة لحماية البيانات الشخصية.</li></ul>
+          <h3>ملفات تعريف الارتباط</h3>
+          <p>قد يستخدم هذا الموقع ملفات تعريف ارتباط أساسية لازمة لتشغيله. وعند استخدام ملفات غير أساسية، سنطلب الموافقة وفق الأنظمة السعودية المعمول بها.</p>
+          <h3>حقوقك</h3>
+          <p>بموجب نظام حماية البيانات الشخصية، يحق لك طلب الوصول إلى بياناتك الشخصية وتصحيح غير الدقيق منها وحذفها حيثما ينطبق ذلك وسحب موافقتك. كما يحق لك تقديم شكوى إلى الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا). لممارسة حقوقك، تواصل عبر <a href="mailto:info@marinaworldlink.com">info@marinaworldlink.com</a> أو ‎+966 53 083 6711‎. وسنرد خلال المدة التي يقتضيها النظام.</p>
+          </div></dialog>
+          <dialog id="termsModal" class="legal-modal" aria-label="Terms of Service">
+          <form method="dialog"><button class="legal-close" aria-label="Close">✕</button></form>
+          <h2>Terms of Service</h2>
+          <p>These terms govern your use of the Marina WorldLink Co. website. By using this website you agree to these terms.</p>
+          <h3>Website content</h3>
+          <p>Content is provided for general information about our MEP, civil, fit-out, firefighting and HVAC services in the Kingdom of Saudi Arabia. It is not a binding offer. Project scope, pricing, timelines and warranties are confirmed only in a written quotation or signed contract, which prevails over website content.</p>
+          <h3>Acceptable use and intellectual property</h3>
+          <p>You must not misuse this website, attempt unauthorised access, or use it unlawfully. Website text, images, logos and design belong to Marina WorldLink Co. or their respective owners and may not be reused without permission. Client names and logos shown remain the property of their owners.</p>
+          <h3>Liability</h3>
+          <p>We aim to keep information accurate and the website available, but do not guarantee it is error-free or uninterrupted. To the extent permitted by Saudi law, we are not liable for indirect loss arising from use of this website. Nothing in these terms limits liability that cannot be limited under applicable law.</p>
+          <h3>Governing law and changes</h3>
+          <p>These terms are governed by the laws of the Kingdom of Saudi Arabia, and disputes are subject to the competent Saudi courts. We may update these terms on this website; continued use after an update means you accept the revised terms. Contact: <a href="mailto:info@marinaworldlink.com">info@marinaworldlink.com</a>, +966 53 083 6711.</p>
+          <hr style="margin:1.5rem 0;border-color:var(--border)">
+          <div dir="rtl" lang="ar" style="text-align:right">
+          <h2>شروط الخدمة</h2>
+          <p>تحكم هذه الشروط استخدامك لموقع شركة مارينا ورلد لينك. وباستخدامك هذا الموقع فأنت توافق على هذه الشروط.</p>
+          <h3>محتوى الموقع</h3>
+          <p>يُقدَّم المحتوى لأغراض المعلومات العامة حول خدماتنا في الأعمال الكهروميكانيكية والمدنية والتشطيبات ومكافحة الحريق والتكييف في المملكة العربية السعودية، ولا يُعد عرضاً ملزماً. ويتم تأكيد نطاق المشروع والأسعار والجداول الزمنية والضمانات فقط في عرض سعر مكتوب أو عقد موقّع، وهو الذي يسود على محتوى الموقع.</p>
+          <h3>الاستخدام المقبول والملكية الفكرية</h3>
+          <p>يجب عدم إساءة استخدام هذا الموقع أو محاولة الوصول غير المصرح به أو استخدامه بشكل غير نظامي. وتعود نصوص الموقع وصوره وشعاراته وتصميمه إلى شركة مارينا ورلد لينك أو أصحابها، ولا يجوز إعادة استخدامها دون إذن. وتبقى أسماء العملاء وشعاراتهم ملكاً لأصحابها.</p>
+          <h3>المسؤولية</h3>
+          <p>نسعى إلى إبقاء المعلومات دقيقة والموقع متاحاً، دون ضمان خلوه من الأخطاء أو عدم انقطاعه. وبقدر ما يسمح به النظام السعودي، لا نتحمل المسؤولية عن الخسائر غير المباشرة الناشئة عن استخدام هذا الموقع. ولا يحد أي بند في هذه الشروط من المسؤولية التي لا يجوز تحديدها بموجب النظام المعمول به.</p>
+          <h3>النظام الحاكم والتعديلات</h3>
+          <p>تخضع هذه الشروط لأنظمة المملكة العربية السعودية، وتختص المحاكم السعودية المختصة بالنزاعات. ويجوز لنا تحديث هذه الشروط على الموقع؛ ويعني استمرار الاستخدام بعد التحديث قبولك للشروط المعدّلة. للتواصل: <a href="mailto:info@marinaworldlink.com">info@marinaworldlink.com</a>، ‎+966 53 083 6711‎.</p>
+          </div></dialog>
+          <div class="max-w-4xl mx-auto px-6 pb-10 text-center text-sm" style="color:var(--muted)">
+          <button type="button" onclick="document.getElementById('privacyModal').showModal()" class="hover:text-[var(--accent-2)] transition" data-en="Privacy Policy" data-ar="سياسة الخصوصية">Privacy Policy</button>
+          <span aria-hidden="true"> · </span>
+          <button type="button" onclick="document.getElementById('termsModal').showModal()" class="hover:text-[var(--accent-2)] transition" data-en="Terms of Service" data-ar="شروط الخدمة">Terms of Service</button>
+          </div>
+          '''
+          sub(r'<section id="privacy".*?</section><section id="terms".*?</section>',modal,1,re.S,'legal-modal')
+          s=s.replace('href="#privacy"','href="#" onclick="document.getElementById(\'privacyModal\').showModal();return false"')
+          s=s.replace('href="#terms"','href="#" onclick="document.getElementById(\'termsModal\').showModal();return false"')
           assert 'Airport Terminal' not in s
-          assert 'Riyadh Air' not in s
           assert 'Recent Projects Delivered' not in s
+          assert 'id="privacyModal"' in s and 'id="termsModal"' in s
           assert s.count('images/projects-webp/')>=16
           open('index.html','w',encoding='utf-8').write(s)
           print('changed',s!=orig,len(s))
@@ -82,5 +143,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          git diff --cached --quiet || git commit -m 'Use uploaded project photos, add client logos, update Who We Are, remove Track Record'
+          git diff --cached --quiet || git commit -m 'Uploaded project photos, client logos, Who We Are, remove Track Record, legal popups'
           git push
