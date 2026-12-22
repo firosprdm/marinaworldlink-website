@@ -19,9 +19,11 @@ jobs:
           s=open('index.html',encoding='utf-8').read()
           a=old.find('const services = [')
           a2=old.find('];',a)+2
-          c=old.find('const servicesHTML')
           b=old.find('servicesGrid.innerHTML = servicesHTML;')
-          print(a,a2,c,b)
+          m=[x for x in re.finditer(r'(const|let|var)\s+servicesHTML\s*=',old) if x.start()<b]
+          print('matches',[x.start() for x in m])
+          print('context',old[b-1200:b])
+          c=m[-1].start()
           code=old[a:a2]+'\n'+old[c:b]+'servicesGrid.innerHTML = servicesHTML;'
           stub='var lang="en";var servicesGrid={};'
           open('/tmp/render.js','w',encoding='utf-8').write(stub+'\n'+code+'\nprocess.stdout.write(servicesGrid.innerHTML);')
