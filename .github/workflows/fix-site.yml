@@ -9,17 +9,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install -q pillow
       - run: |
           python3 - <<'PY'
+          import os
+          from PIL import Image, ImageOps, ImageEnhance
+          photos=[
+           ('620485922_18016882406807628_6305261429419510099_n.jpg','starbucks-arabic.webp','Starbucks Cafe'),
+           ('620355058_17923795311069621_6319463372259013816_n.jpg','cafe-interior.webp','Cafe Interior'),
+           ('548900742_17985021344890840_5711919844968631858_n.jpg','yola-store.webp','YOLA Store'),
+           ('622851727_18035165174759376_3381475206607556179_n.jpg','starbucks-interior-1.webp','Starbucks Interior'),
+           ('624705722_18091137893002857_1644601475829948734_n.jpg','starbucks-interior-2.webp','Starbucks Seating'),
+           ('626649621_18091332182003977_9179955525784382647_n.jpg','starbucks-interior-3.webp','Starbucks Counter'),
+          ]
+          for src,out,title in photos:
+              im=ImageOps.exif_transpose(Image.open('images/projects/'+src)).convert('RGB')
+              w,h=im.size; tw,th=w,h
+              if w/h>4/3: tw=int(h*4/3)
+              else: th=int(w*3/4)
+              x=(w-tw)//2; y=max(0,min(h-th,int(0.45*h-th/2)))
+              im=im.crop((x,y,x+tw,y+th)).resize((1200,900),Image.LANCZOS)
+              im=ImageOps.autocontrast(im,cutoff=1)
+              im=ImageEnhance.Color(im).enhance(1.10)
+              im=ImageEnhance.Contrast(im).enhance(1.05)
+              im=ImageEnhance.Brightness(im).enhance(1.03)
+              im=ImageEnhance.Sharpness(im).enhance(1.15)
+              im.save('images/projects-webp/'+out,'WEBP',quality=72,method=6)
+              print(out,os.path.getsize('images/projects-webp/'+out))
           s=open('index.html',encoding='utf-8').read()
-          if 'reveal-fallback' not in s:
-              s=s.replace('</body>','<style id="reveal-fallback">html.js .reveal{opacity:1 !important;transform:none !important}</style></body>')
-          open('index.html','w',encoding='utf-8').write(s)
-          print('ok')
+          if 'starbucks-arabic.webp' not in s:
+              cards=',\n'.join("{ img: 'images/projects-webp/%s', tag: '%s', title: { en: '%s', ar: '%s' } }"%(out,'Retail' if 'yola' in out else 'Cafe Fit-Out',title,title) for src,out,title in photos)
+              anchor="{ img: 'images/projects-webp/warehouse-staircase-2.webp', tag: 'Civil / Steel', title: { en: 'Warehouse Staircase Detail', ar: 'Warehouse Staircase Detail' } }"
+              assert anchor in s
+              s=s.replace(anchor,anchor+',\n'+cards)
+              open('index.html','w',encoding='utf-8').write(s)
+          print('cards added')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html
-          git diff --cached --quiet || git commit -m 'Ensure sections are visible'
+          git add index.html images/projects-webp
+          git diff --cached --quiet || git commit -m 'Add Starbucks cafe and YOLA project photos as WebP'
           git push
