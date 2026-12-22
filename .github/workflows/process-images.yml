@@ -14,7 +14,7 @@ jobs:
       - name: Convert photos and logos to WebP
         run: |
           python3 - <<'PY'
-          import io, os, requests, gzi
+          import io, os, requests, gzip
           from PIL import Image, ImageOps, ImageEnhance
           import cairosvg
           os.makedirs('images/projects-webp', exist_ok=True)
