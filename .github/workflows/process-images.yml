@@ -14,7 +14,7 @@ jobs:
       - name: Convert photos and logos to WebP
         run: |
           python3 - <<'PY'
-          import io, os, requests
+          import io, os, requests, gzip
           from PIL import Image, ImageOps, ImageEnhance
           import cairosvg
           os.makedirs('images/projects-webp', exist_ok=True)
@@ -63,11 +63,16 @@ jobs:
            'reebok.webp':'https://upload.wikimedia.org/wikipedia/commons/e/e6/Reebok_2019_logo.svg',
            'costa-coffee.webp':'https://upload.wikimedia.org/wikipedia/en/f/fa/Costa_Coffee_logo.svg',
           }
-          hdr={'User-Agent':'Mozilla/5.0 (compatible; MarinaWorldLinkSite/1.0)'}
+          hdr={'User-Agent':'Mozilla/5.0 (compatible; MarinaWorldLinkSite/1.0)','Accept':'image/svg+xml,image/*,*/*'}
           for out,url in logos.items():
-              data=requests.get(url,headers=hdr,timeout=30).content
-              png=cairosvg.svg2png(bytestring=data,output_width=640)
-              im=Image.open(io.BytesIO(png)).convert('RGBA')
+              r=requests.get(url,headers=hdr,timeout=30); data=r.content
+              print(out,r.headers.get('content-type'),len(data),data[:20])
+              if data[:2]==b'\x1f\x8b': data=gzip.decompress(data)
+              if b'<svg' in data[:2000] or b'<?xml' in data[:200]:
+                  png=cairosvg.svg2png(bytestring=data,output_width=640)
+                  im=Image.open(io.BytesIO(png)).convert('RGBA')
+              else:
+                  im=Image.open(io.BytesIO(data)).convert('RGBA')
               bbox=im.getchannel('A').getbbox()
               if bbox: im=im.crop(bbox)
               canvas=Image.new('RGBA',(640,240),(255,255,255,0))
