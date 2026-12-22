@@ -13,15 +13,15 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('index.html',encoding='utf-8').read()
-          css='<style id="sticky-icon-fix">html,body{overflow-x:clip!important}.hero-wrap{overflow:visible!important}.hero-wrap>*{position:sticky!important;top:0!important}#servicesGrid svg{width:36px!important;height:36px!important;color:#d97706!important;stroke:#d97706!important;animation:svcFloat 2.6s ease-in-out infinite}#servicesGrid>*:nth-child(2n) svg{animation-delay:.4s}#servicesGrid>*:nth-child(3n) svg{animation-delay:.8s}@keyframes svcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}</style>'
+          css='<style id="sticky-icon-fix">html,body{overflow-x:clip!important}.hero-wrap{overflow:visible!important;height:340vh!important;min-height:340vh!important}.hero-wrap>*{position:sticky!important;top:0!important;height:100vh!important;height:100svh!important;overflow:hidden!important}.reveal{opacity:1!important;transform:none!important;visibility:visible!important}#servicesGrid svg{width:36px!important;height:36px!important;color:#d97706!important;stroke:#d97706!important;animation:svcFloat 2.6s ease-in-out infinite}@keyframes svcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@media(max-width:768px){.hero-wrap{height:320svh!important;min-height:320svh!important}}</style>'
           s=re.sub(r'<style id="sticky-icon-fix">.*?</style>','',s,flags=re.S)
-          s=s.replace('</head>',css+'</head>')
+          s=s.replace('</body>',css+'</body>')
           open('index.html','w',encoding='utf-8').write(s)
-          print('css injected')
+          print('css injected at body end')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          git diff --cached --quiet || git commit -m 'Fix hero sticky scroll and service icons'
+          git diff --cached --quiet || git commit -m 'Fix hero scroll height and reveal visibility'
           git push
