@@ -14,7 +14,7 @@ jobs:
       - name: Convert photos and logos to WebP
         run: |
           python3 - <<'PY'
-          import io, os, requests, gzip
+          import io, os, requests, gzi
           from PIL import Image, ImageOps, ImageEnhance
           import cairosvg
           os.makedirs('images/projects-webp', exist_ok=True)
@@ -60,7 +60,7 @@ jobs:
            'home-centre.webp':'https://lmg.a.bigcontent.io/v1/static/website_images_logos_homecentre_sa_en_logo-homecentre?fmt=svg',
            'home-box.webp':'https://lmg.a.bigcontent.io/v1/static/website_images_logos_homebox_sa_en_logo-homebox?fmt=svg',
            'nike.webp':'https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg',
-           'reebok.webp':'https://upload.wikimedia.org/wikipedia/commons/e/e6/Reebok_2019_logo.svg',
+           'reebok.webp':'https://upload.wikimedia.org/wikipedia/commons/5/53/Reebok_2019_logo.svg',
            'costa-coffee.webp':'https://upload.wikimedia.org/wikipedia/en/f/fa/Costa_Coffee_logo.svg',
           }
           hdr={'User-Agent':'Mozilla/5.0 (compatible; MarinaWorldLinkSite/1.0)','Accept':'image/svg+xml,image/*,*/*'}
