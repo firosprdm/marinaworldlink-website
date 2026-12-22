@@ -18,9 +18,12 @@ jobs:
           old=open('/tmp/old.html',encoding='utf-8').read()
           s=open('index.html',encoding='utf-8').read()
           a=old.find('const services = [')
+          a2=old.find('];',a)+2
+          c=old.find('const servicesHTML')
           b=old.find('servicesGrid.innerHTML = servicesHTML;')
-          code=old[a:b]+'servicesGrid.innerHTML = servicesHTML;'
-          stub='var lang="en";var document={getElementById:function(){return globalThis.__g}};globalThis.__g={};'
+          print(a,a2,c,b)
+          code=old[a:a2]+'\n'+old[c:b]+'servicesGrid.innerHTML = servicesHTML;'
+          stub='var lang="en";var servicesGrid={};'
           open('/tmp/render.js','w',encoding='utf-8').write(stub+'\n'+code+'\nprocess.stdout.write(servicesGrid.innerHTML);')
           r=subprocess.run(['node','/tmp/render.js'],capture_output=True,text=True)
           print('node',r.returncode,len(r.stdout),r.stderr[:1000])
