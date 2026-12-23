@@ -13,19 +13,73 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('index.html',encoding='utf-8').read()
-          icons=['⚙️','🏗️','🎨','🔥','❄️','📹','🧹','🛠️']
-          css='#servicesGrid>*{position:relative!important}#servicesGrid>*::before{position:absolute;top:28px;left:32px;font-size:38px;line-height:1;animation:svcFloat 2.6s ease-in-out infinite;z-index:2}'
-          for n,ic in enumerate(icons,1):
-              css+=f'#servicesGrid>*:nth-child({n})::before{{content:"{ic}";animation-delay:{(n-1)*0.25}s}}'
-          add=f'<style id="svc-emoji-css">{css}</style>'
+          css='''
+          /* MWL layout sync: everything after the hero, desktop = mobile order/content/design */
+          html,body{overflow-x:clip!important}
+          #about,#services,#portfolio,#clients,#maintenance,#contact{scroll-margin-top:104px;padding-top:clamp(64px,8vw,112px)!important;padding-bottom:clamp(64px,8vw,112px)!important}
+          #about [class*="max-w-7xl"],#services [class*="max-w-7xl"],#portfolio [class*="max-w-7xl"],#clients [class*="max-w-7xl"],#maintenance [class*="max-w-7xl"],#contact [class*="max-w-7xl"],footer [class*="max-w-7xl"]{width:100%!important;max-width:1280px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(20px,4vw,32px)!important;padding-right:clamp(20px,4vw,32px)!important;box-sizing:border-box!important}
+          #about h2,#services h2,#portfolio h2,#clients h2,#maintenance h2,#contact h2{line-height:1.08!important;text-wrap:balance}
+          #about img,#services img,#portfolio img,#clients img,#maintenance img,#contact img,footer img{max-width:100%}
+          #about .grid>*,#services .grid>*,#portfolio .grid>*,#clients .grid>*,#maintenance .grid>*,#contact .grid>*,footer .grid>*{min-width:0}
+          /* About: top-aligned columns, both images in flow on every screen, badge inside the frame */
+          #about div:has(>div>img[alt^="Engineering team"]){align-items:start!important;gap:clamp(32px,5vw,64px)!important}
+          #about div:has(>img[alt^="Engineering team"]){display:grid!important;gap:16px!important;align-self:start!important;position:relative!important;margin:0!important}
+          #about div:has(>img[alt^="Engineering team"])>img{width:100%!important;height:auto!important;aspect-ratio:4/3;object-fit:cover!important;display:block}
+          #about div:has(>img[alt^="Engineering team"])>div:nth-of-type(1){position:static!important;display:block!important;width:100%!important;margin:0!important}
+          #about div:has(>img[alt^="Engineering team"])>div:nth-of-type(1) img{width:100%!important;height:auto!important;aspect-ratio:16/9;object-fit:cover!important;display:block}
+          #about div:has(>img[alt^="Engineering team"])>div:nth-of-type(2){top:16px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:2}
+          #about .grid{align-items:stretch}
+          /* Services: one even grid, equal cards, aligned titles/descriptions/lists, single icon */
+          #servicesGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important}
+          #servicesGrid>*{height:100%!important;display:flex!important;flex-direction:column!important;box-sizing:border-box}
+          #servicesGrid h3{min-height:56px;display:flex;align-items:flex-start}
+          #servicesGrid p{min-height:66px}
+          #servicesGrid ul{margin-top:auto!important}
+          /* Portfolio + clients: even grids, uniform tiles */
+          #portfolio .grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important}
+          #portfolio .grid>*{height:100%!important;aspect-ratio:4/3;overflow:hidden}
+          #portfolio .grid img{width:100%!important;height:100%!important;object-fit:cover!important;display:block}
+          #clients .grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important}
+          #clients .grid>*{height:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box}
+          #clients .grid img{object-fit:contain!important}
+          /* AMC + contact + footer: aligned columns, equal cards, tidy fields */
+          #maintenance .grid{align-items:stretch!important;gap:20px!important}
+          #maintenance .grid>*{height:100%!important;box-sizing:border-box}
+          #contact .grid{align-items:stretch!important}
+          #contact input,#contact select,#contact textarea{width:100%!important;box-sizing:border-box!important}
+          #contact input,#contact select{min-height:52px}
+          footer .grid{align-items:start!important;gap:clamp(28px,4vw,48px)!important}
+          footer li,footer p{overflow-wrap:break-word}
+          @media(max-width:1100px){#servicesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#portfolio .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#clients .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+          @media(max-width:900px){#portfolio .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#clients .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+          @media(max-width:768px){
+            #about,#services,#portfolio,#clients,#maintenance,#contact{scroll-margin-top:84px;padding-top:64px!important;padding-bottom:64px!important}
+            #about h2,#services h2,#portfolio h2,#clients h2,#maintenance h2,#contact h2{font-size:clamp(32px,9vw,42px)!important}
+            #about div:has(>div>img[alt^="Engineering team"]){grid-template-columns:minmax(0,1fr)!important;gap:32px!important}
+            #servicesGrid{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+            #servicesGrid h3,#servicesGrid p{min-height:0}
+            #portfolio .grid{gap:16px!important}
+            #clients .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+            #maintenance .grid,#contact .grid,footer .grid{gap:16px!important}
+            #contact form .grid{grid-template-columns:minmax(0,1fr)!important}
+            #about a,#maintenance a,#contact button{min-height:48px}
+          }
+          @media(max-width:520px){#portfolio .grid{grid-template-columns:minmax(0,1fr)!important}}
+          '''
+          s=re.sub(r'<style id="mwl-layout-sync">.*?</style>','',s,flags=re.S)
           s=re.sub(r'<style id="svc-emoji-css">.*?</style>','',s,flags=re.S)
-          s=s.replace('</body>',add+'</body>')
+          add='<style id="mwl-layout-sync">'+css+'</style>'
+          assert '</body>' in s
+          s=s.replace('</body>',add+'</body>',1)
+          for token in ['id="about"','id="services"','id="portfolio"','id="clients"','id="maintenance"','id="contact"','mwl-layout-sync']:
+              assert token in s, token
+          assert 'svc-emoji-css' not in s
           open('index.html','w',encoding='utf-8').write(s)
-          print('animated icons injected')
+          print('layout sync injected; sections verified')
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html
-          git diff --cached --quiet || git commit -m 'Show animated service icons'
+          git diff --cached --quiet || git commit -m 'Align post-hero layout and sync mobile with desktop'
           git push
