@@ -14,7 +14,7 @@ jobs:
           import re
           s=open('index.html',encoding='utf-8').read()
           css='''
-          /* MWL layout sync v2: everything after the hero, desktop = mobile order/content/design */
+          /* MWL layout sync v2: everything after the hero, desktop = mobile order/contentdesign */ /* mwl-layout-sync v2 */
           html,body{overflow-x:clip!important}
           #about,#services,#portfolio,#clients,#maintenance,#contact{scroll-margin-top:104px;padding-top:clamp(64px,8vw,112px)!important;padding-bottom:clamp(64px,8vw,112px)!important}
           #about [class*="max-w-7xl"],#services [class*="max-w-7xl"],#portfolio [class*="max-w-7xl"],#clients [class*="max-w-7xl"],#maintenance [class*="max-w-7xl"],#contact [class*="max-w-7xl"],footer [class*="max-w-7xl"]{width:100%!important;max-width:1280px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(20px,4vw,32px)!important;padding-right:clamp(20px,4vw,32px)!important;box-sizing:border-box!important}
